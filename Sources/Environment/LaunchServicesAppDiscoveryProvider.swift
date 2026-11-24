@@ -21,9 +21,9 @@ final class LaunchServicesAppDiscoveryProvider: AppDiscoveryProvider {
                     return Self.merge(primary: launchServicesApps, secondary: fallback)
                 }
                 return try directoryScanner.scan()
-            } catch let error as AppDiscoveryError {
+            } catch let lsError as AppDiscoveryError {
                 do { return try directoryScanner.scan() }
-                catch { throw error == .accessRestricted ? error : AppDiscoveryError.noReadableInventory }
+                catch { throw lsError == .accessRestricted ? lsError : AppDiscoveryError.noReadableInventory }
             } catch {
                 return try directoryScanner.scan()
             }
