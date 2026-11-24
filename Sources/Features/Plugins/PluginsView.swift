@@ -495,7 +495,7 @@ private struct PluginScanDetailView: View {
             }
             if plugin.ownership == .filterKit {
                 Section("plugins.detail.associations") {
-                    LabeledContent("plugins.detail.hard_bound", value: plugin.hardBoundBundleIdentifier ?? "—")
+                    detailRow("plugins.detail.hard_bound", plugin.hardBoundBundleIdentifier ?? "—")
                     ForEach(plugin.softAssociatedBundleIdentifiers, id: \.self) { Text($0) }
                 }
             }
