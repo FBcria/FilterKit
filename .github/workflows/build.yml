@@ -69,6 +69,12 @@ jobs:
         run: xcode-select -p && xcodebuild -version
       - name: Install XcodeGen
         run: brew install xcodegen
+      - name: Install Debian packaging tools
+        if: inputs.package == 'DEB' || inputs.package == 'Both'
+        run: brew install dpkg
+      - name: Verify Debian packaging pipeline
+        if: inputs.package == 'DEB' || inputs.package == 'Both'
+        run: bash Build/Scripts/test-deb-packaging.sh
       - name: Build and package
         env:
           ENVIRONMENT: ${{ matrix.environment }}
