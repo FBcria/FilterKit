@@ -14,8 +14,14 @@ mkdir -p "$OUT"
 
 python3 "$ROOT/Build/Scripts/resolve-profile.py" --environment "$ENVIRONMENT" --profile "$PROFILE" --output "$OUT/profile.json"
 if [[ "$PACKAGE" == "DEB" || "$PACKAGE" == "Both" ]]; then
-  echo "ERROR: DEB packaging is intentionally blocked: verified root paths, control metadata, and environment package layout are not yet frozen." >&2
-  exit 30
+  if [[ "$ENVIRONMENT" != "RootHide" ]]; then
+    echo "ERROR: DEB packaging is currently enabled only for RootHide; Rootless layout remains unverified." >&2
+    exit 30
+  fi
+  if ! command -v dpkg-deb >/dev/null 2>&1; then
+    echo "ERROR: dpkg-deb is required. Install it with: brew install dpkg" >&2
+    exit 31
+  fi
 fi
 
 if [[ "$CLEAN_BUILD" == "true" ]]; then rm -rf "$ROOT/.build/DerivedData"; fi
@@ -35,10 +41,13 @@ xcodebuild -project FilterKit.xcodeproj -scheme FilterKit -configuration "$CONFI
 APP="$DERIVED/Build/Products/$CONFIGURATION-iphoneos/FilterKit.app"
 if [[ ! -d "$APP" ]]; then echo "ERROR: expected app product not found: $APP" >&2; exit 32; fi
 cp -R "$APP" "$OUT/FilterKit.app"
-if [[ "$PACKAGE" == "IPA" ]]; then
+if [[ "$PACKAGE" == "IPA" || "$PACKAGE" == "Both" ]]; then
   mkdir -p "$OUT/ipa/Payload"
   cp -R "$APP" "$OUT/ipa/Payload/FilterKit.app"
   (cd "$OUT/ipa" && /usr/bin/zip -qry "$OUT/FilterKit-unsigned.ipa" Payload)
+fi
+if [[ "$PACKAGE" == "DEB" || "$PACKAGE" == "Both" ]]; then
+  bash "$ROOT/Build/Scripts/package-deb.sh" "$ENVIRONMENT" "$OUT/FilterKit.app" "$OUT"
 fi
 python3 - "$ROOT" "$OUT" "$ENVIRONMENT" "$CONFIGURATION" "$ARCHITECTURE" "$PACKAGE" <<'PY2'
 import sys,json,hashlib,subprocess,platform,datetime
